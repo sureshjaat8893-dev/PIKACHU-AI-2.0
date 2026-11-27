@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PIKACHU AI 2.0</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090d19;color:white;font-family:Arial,sans-serif;text-align:center}
+header{padding:22px;background:#141c31;font-size:23px;font-weight:bold;color:#ffd43b}
+main{padding:25px 18px}
+.logo{font-size:85px;margin:30px 0 10px}
+h2{color:#ffd43b;margin-bottom:8px}
+#status{color:#9daac4;margin:20px 0;font-size:15px}
+.mic{width:125px;height:125px;border:0;border-radius:50%;background:linear-gradient(140deg,#ffd43b,#ff8c24);font-size:48px;box-shadow:0 0 35px #ffbd3580;cursor:pointer}
+.mic.active{background:#e33c50;box-shadow:0 0 35px #e33c5080}
+.card{background:#172139;border-radius:16px;padding:18px;margin:18px 0;text-align:left}
+button.app{background:#263553;color:white;border:0;border-radius:10px;padding:13px;margin:5px;cursor:pointer;font-size:14px}
+#heard{color:#ffd43b;min-height:25px}
+small{color:#9daac4}
+</style>
+</head>
+<body>
+<header>⚡ PIKACHU AI 2.0</header>
+<main>
+<div class="logo">⚡</div>
+<h2>नमस्ते! मैं Pikachu हूँ</h2>
+<p>आपका अपना Voice Assistant</p>
+<div id="status">माइक चालू करने के लिए दबाएँ</div>
+<button class="mic" id="mic">🎤</button>
+<p id="heard">आपकी कमांड का इंतज़ार है...</p>
+<div class="card">
+<b>🎙️ बोलकर कमांड दें</b>
+<p><small>Hey Pikachu, YouTube खोलो</small></p>
+<p><small>WhatsApp खोलो</small></p>
+<p><small>Instagram खोलो</small></p>
+<p><small>किसी को कॉल करो</small></p>
+</div>
+<div class="card">
+<b>📱 Quick Apps</b><br>
+<button class="app" onclick="openApp('youtube')">▶ YouTube</button>
+<button class="app" onclick="openApp('whatsapp')">WhatsApp</button>
+<button class="app" onclick="openApp('instagram')">Instagram</button>
+<button class="app" onclick="openApp('facebook')">Facebook</button>
+<button class="app" onclick="openApp('chrome')">Chrome</button>
+<button class="app" onclick="openApp('camera')">Camera</button>
+</div>
+<div class="card">
+<b>💬 Pikachu का जवाब</b>
+<p id="reply">मैं आपकी मदद के लिए तैयार हूँ।</p>
+</div>
+</main>
+<script>
+const statusText=document.getElementById('status');
+const heard=document.getElementById('heard');
+const reply=document.getElementById('reply');
+const mic=document.getElementById('mic');
+let listening=false;
+let recognition;
+function speak(text){
+ reply.textContent=text;
+ if('speechSynthesis' in window){
+  speechSynthesis.cancel();
+  let msg=new SpeechSynthesisUtterance(text);
+  msg.lang='hi-IN';msg.rate=1;msg.pitch=0.85;
+  speechSynthesis.speak(msg);
+ }
+}
+function openApp(name){
+ const urls={
+ youtube:'https://www.youtube.com/',
+ whatsapp:'https://wa.me/',
+ instagram:'https://www.instagram.com/',
+ facebook:'https://www.facebook.com/',
+ chrome:'https://www.google.com/',
+ camera:''
+ };
+ if(name==='camera'){speak('कैमरा वेब पेज से सीधे नहीं खोल सकते।');return;}
+ speak(name+' खोल रहा हूँ');
+ window.location.href=urls[name];
+}
+function command(text){
+ let t=text.toLowerCase();
+ if(t.includes('hey pikachu'))t=t.replace('hey pikachu','').trim();
+ if(!t){speak('जी, बताइए क्या करना है?');return;}
+ if(t.includes('youtube'))openApp('youtube');
+ else if(t.includes('whatsapp'))openApp('whatsapp');
+ else if(t.includes('instagram'))openApp('instagram');
+ else if(t.includes('facebook'))openApp('facebook');
+ else if(t.includes('chrome'))openApp('chrome');
+ else if(t.includes('कॉल')||t.includes('call')){
+  speak('किस नंबर पर कॉल करना है? फोन का डायलर खोल रहा हूँ।');
+  window.location.href='tel:';
+ }
+ else if(t.includes('समय')||t.includes('time')){
+  speak('अभी समय '+new Date().toLocaleTimeString('hi-IN'));
+ }
+ else if(t.includes('नमस्ते'))speak('नमस्ते! मैं Pikachu हूँ।');
+ else speak('माफ कीजिए, यह कमांड अभी उपलब्ध नहीं है।');
+}
+const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SpeechRecognition){
+ recognition=new SpeechRecognition();
+ recognition.lang='hi-IN';
+ recognition.continuous=true;
+ recognition.interimResults=false;
+ recognition.onstart=()=>{listening=true;mic.classList.add('active');statusText.textContent='🎧 Pikachu सुन रहा है...';};
+ recognition.onresult=(e)=>{
+  let text=e.results[e.results.length-1][0].transcript;
+  heard.textContent='आपने कहा: '+text;
+  command(text);
+ };
+ recognition.onerror=(e)=>{statusText.textContent='माइक समस्या: '+e.error;};
+ recognition.onend=()=>{listening=false;mic.classList.remove('active');statusText.textContent='माइक चालू करने के लिए दबाएँ';};
+}else{
+ statusText.textContent='इस ब्राउज़र में Voice Recognition उपलब्ध नहीं है।';
+}
+mic.onclick=()=>{
+ if(!recognition){speak('कृपया Chrome ब्राउज़र इस्तेमाल करें।');return;}
+ if(listening){recognition.stop();}
+ else{recognition.start();}
+};
+</script>
+</body>
+</html>
